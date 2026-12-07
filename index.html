@@ -6,11 +6,15 @@
 <meta name="theme-color" content="#100d18">
 <title>WIZ COMMANDS</title>
 <style>
-:root{--bg:#0c0a12;--panel:#171321;--panel2:#211a30;--text:#f4efff;--muted:#b9adc9;--accent:#c39aff;--line:#342844}
+:root{--bg:#0c0a12;--panel:#171321;--panel2:#211a30;--text:#f4efff;--muted:#b9adc9;--accent:#c39aff;--line:#342844;--card:#120f1b}
+body.light{--bg:#f5f1fb;--panel:#fff;--panel2:#eee5fa;--text:#21172e;--muted:#665a75;--accent:#7842b8;--line:#d8cce7;--card:#fff}
+body.light{background:radial-gradient(circle at 85% 0%,#e8d9fa 0,transparent 34%),var(--bg)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#302044 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:42px 18px 28px;text-align:center;border-bottom:1px solid var(--line)}
 .logo{font-size:clamp(34px,8vw,58px);font-weight:900;letter-spacing:.12em;margin:0;color:#e5d3ff;text-shadow:0 0 28px #a86dff55}
 header p{color:var(--muted);margin:8px auto 0;max-width:600px}
+.theme{margin-top:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.theme:hover{border-color:var(--accent)}
 .wrap{max-width:1100px;margin:auto;padding:22px 16px 60px}
 .search{width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px;outline:none}
 .search:focus{border-color:var(--accent);box-shadow:0 0 0 3px #c39aff22}
@@ -20,7 +24,7 @@ header p{color:var(--muted);margin:8px auto 0;max-width:600px}
 .category{margin:26px 0}.category h2{font-size:18px;letter-spacing:.08em;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:9px}
 .count{color:var(--muted);font-size:12px;font-weight:500;letter-spacing:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
-.card{background:linear-gradient(145deg,var(--panel),#120f1b);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card{background:linear-gradient(145deg,var(--panel),var(--card));border:1px solid var(--line);border-radius:14px;padding:14px}
 .cmd{color:#e4ceff;font-weight:750;overflow-wrap:anywhere}.aliases{color:#a99ab9;font-size:12px;margin-top:4px;overflow-wrap:anywhere}.desc{color:#ded6e9;margin:9px 0 0;font-size:14px}
 .notice{background:#211a30;border:1px solid #594274;border-radius:12px;padding:14px;color:var(--muted);margin-top:22px}
 footer{text-align:center;color:#887b98;padding:25px 12px;border-top:1px solid var(--line);font-size:12px}
@@ -31,12 +35,13 @@ footer{text-align:center;color:#887b98;padding:25px 12px;border-top:1px solid va
 <header>
   <h1 class="logo">WIZ COMMANDS</h1>
   <p>Catálogo de comandos de Rapman · Busca por nombre o explora las categorías.</p>
+  <button class="theme" id="theme" type="button">☀️ Cambiar a modo claro</button>
 </header>
 <main class="wrap">
   <input id="search" class="search" type="search" placeholder="⌕ Buscar un comando… Ej. /sticker, /daily, /uno" aria-label="Buscar comandos">
   <nav class="filters" id="filters"></nav>
   <div id="catalog"></div>
-  <div class="notice"><strong>Nota:</strong> El catálogo organiza los comandos según el menú compartido. La categoría de contenido adulto no se incluye. Algunos comandos pueden requerir permisos de administrador, responder a un mensaje o tener límites de uso.</div>
+  <div class="notice"><strong>Nota:</strong> Algunos comandos pueden requerir permisos de administrador, responder a un mensaje o tener límites de uso. La categoría NSFW aparece marcada como +18 y no muestra comandos de contenido explícito.</div>
 </main>
 <footer>WIZ COMMANDS · Catálogo informativo no oficial</footer>
 <script>
@@ -219,15 +224,12 @@ const data = [
 ["/keywords","/palabras · /listkeys · /keys","Lista palabras clave guardadas y permite previsualizar sus stickers."],
 ["/lyrics","/lyric · /letra","Busca información de la letra de una canción."],
 ["/nano","/nanobanana · /banana · /editimg","Genera o edita imágenes con Nano Banana."],
-["/pfp","","El comando aparece en el menú compartido, pero su descripción quedó cortada."]
-]]
+["/pfp","","Ver la foto de perfil de un usuario."]
+]],
+["NSFW 🔞",[["Contenido +18","","Categoría restringida a mayores de 18 años. Los comandos de contenido explícito no se muestran en este catálogo."]] ]
 ];
 const catalog=document.getElementById('catalog'),filters=document.getElementById('filters'),search=document.getElementById('search');
 let active='TODAS';
 const names=['TODAS',...data.map(x=>x[0])];
 names.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.className=n===active?'active':'';b.onclick=()=>{active=n;[...filters.children].forEach(x=>x.classList.toggle('active',x.textContent===n));render()};filters.appendChild(b)});
-function render(){catalog.innerHTML='';const q=search.value.toLowerCase().trim();data.forEach(([name,items])=>{if(active!=='TODAS'&&active!==name)return;const matches=items.filter(x=>x.join(' ').toLowerCase().includes(q));if(!matches.length)return;const section=document.createElement('section');section.className='category';const h=document.createElement('h2');h.textContent=name+'  ';const count=document.createElement('span');count.className='count';count.textContent=matches.length+' comandos';h.appendChild(count);section.appendChild(h);const grid=document.createElement('div');grid.className='grid';matches.forEach(([cmd,aliases,desc])=>{const c=document.createElement('article');c.className='card';const a=document.createElement('div');a.className='cmd';a.textContent=cmd;const al=document.createElement('div');al.className='aliases';al.textContent=aliases?'También: '+aliases:'';const d=document.createElement('p');d.className='desc';d.textContent=desc;c.append(a,al,d);grid.appendChild(c)});section.appendChild(grid);catalog.appendChild(section)})}
-search.addEventListener('input',render);render();
-</script>
-</body>
-</html>
+function render(){catalog.innerHTML='';const q=search.value.toLowerCase().trim();data.forEach(([name,items])=>{if(active!=='TODAS'&&active!==name)return;const matches=items.filter(x=>x.join(' ').toLowerCase().includes(q));if(!matches.length)return;const section=document.createElement('section');section.className='category';const h=document.createElement('h2');h.textContent=name+'  ';const count=document.createElement('span');count.className='count';count.textContent=matches.length+' comandos';h.appendChild(count);section.appendChild(h);const grid=document.createElement('div');grid.className='grid';match
